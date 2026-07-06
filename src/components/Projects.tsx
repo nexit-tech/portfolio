@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { projects, type Project } from '../data/projects'
 import { SectionHeading, Reveal } from './ui'
 import { ArrowUpRightIcon, CodeIcon } from './Icons'
+import { useT } from '../i18n'
 
 const TEAL = '#2dd4bf'
 
@@ -18,9 +19,19 @@ function lookFor(r: number, g: number, b: number): Look {
   }
 }
 
+function hexToRgb(hex: string): [number, number, number] {
+  const m = hex.replace('#', '')
+  return [parseInt(m.slice(0, 2), 16), parseInt(m.slice(2, 4), 16), parseInt(m.slice(4, 6), 16)]
+}
+
 function buildShades(): Shade[] {
   const n = projects.length
   return projects.map((p, i) => {
+    // cor do card = fundo do mockup (bg). Sem bg definido, cai no degradê preto→branco.
+    if (p.bg) {
+      const [r, g, b] = hexToRgb(p.bg)
+      return { p, ...lookFor(r, g, b) }
+    }
     const t = n > 1 ? i / (n - 1) : 0
     const g = Math.round((0.07 + 0.88 * t) * 255)
     return { p, ...lookFor(g, g, g) }
@@ -28,6 +39,7 @@ function buildShades(): Shade[] {
 }
 
 function Links({ p, text, muted }: { p: Project; text: string; muted: string }) {
+  const t = useT()
   const stop = (e: React.MouseEvent) => e.stopPropagation()
   return (
     <div className="flex items-center gap-5 text-sm">
@@ -40,7 +52,7 @@ function Links({ p, text, muted }: { p: Project; text: string; muted: string }) 
           className="inline-flex items-center gap-1.5 font-medium transition-opacity hover:opacity-60"
           style={{ color: text }}
         >
-          Ver ao vivo <ArrowUpRightIcon className="h-3.5 w-3.5" />
+          {t('projects.live')} <ArrowUpRightIcon className="h-3.5 w-3.5" />
         </a>
       )}
       {p.repo && (
@@ -52,7 +64,7 @@ function Links({ p, text, muted }: { p: Project; text: string; muted: string }) 
           className="inline-flex items-center gap-1.5 transition-opacity hover:opacity-60"
           style={{ color: muted }}
         >
-          <CodeIcon className="h-4 w-4" /> Código
+          <CodeIcon className="h-4 w-4" /> {t('projects.code')}
         </a>
       )}
     </div>
@@ -60,15 +72,16 @@ function Links({ p, text, muted }: { p: Project; text: string; muted: string }) 
 }
 
 export default function Projects() {
+  const t = useT()
   const shades = buildShades()
   const [selected, setSelected] = useState(0)
 
   return (
     <section id="projetos" className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
       <SectionHeading
-        eyebrow="02 — trabalhos"
-        title="Projetos selecionados."
-        subtitle="Clique numa aba pra abrir o projeto."
+        eyebrow={t('projects.eyebrow')}
+        title={t('projects.title')}
+        subtitle={t('projects.subtitle')}
       />
 
       <Reveal>
@@ -99,26 +112,8 @@ function Panel({
   selected: boolean
   onSelect: () => void
 }) {
-  const { p } = s
-  // começa com o tom do degradê; ao carregar a 1ª imagem, adota a cor do canto dela
-  const [look, setLook] = useState<Look>({ bg: s.bg, text: s.text, muted: s.muted })
-  const { bg, text, muted } = look
-
-  function sampleCorner(img: HTMLImageElement) {
-    try {
-      const c = document.createElement('canvas')
-      c.width = 1
-      c.height = 1
-      const ctx = c.getContext('2d', { willReadFrequently: true })
-      if (!ctx) return
-      const box = Math.max(6, Math.floor(Math.min(img.naturalWidth, img.naturalHeight) * 0.04))
-      ctx.drawImage(img, 0, 0, box, box, 0, 0, 1, 1) // média do canto superior-esquerdo (= fundo)
-      const d = ctx.getImageData(0, 0, 1, 1).data
-      setLook(lookFor(d[0], d[1], d[2]))
-    } catch {
-      /* imagem cross-origin ou indisponível — mantém o tom do degradê */
-    }
-  }
+  const { p, bg, text, muted } = s
+  const t = useT()
 
   return (
     <div
@@ -158,12 +153,12 @@ function Panel({
       >
         <div>
           <span className="font-mono text-[11px] uppercase tracking-[0.2em]" style={{ color: muted }}>
-            {p.subtitle}
+            {t(`proj.${p.id}.subtitle`)}
           </span>
           <h3 className="mt-2 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{p.title}</h3>
           <div className="mt-3 h-[3px] w-14 rounded-full" style={{ background: TEAL }} />
           <p className="mt-4 max-w-2xl text-sm leading-relaxed" style={{ color: muted }}>
-            {p.description}
+            {t(`proj.${p.id}.description`)}
           </p>
           <p className="mt-3 font-mono text-[11px]" style={{ color: muted }}>
             {p.tags.join('  ·  ')}
@@ -172,16 +167,13 @@ function Panel({
 
         {/* galeria — mockups (o card já se pinta com o fundo deles) */}
         <div className="my-6 flex min-h-0 flex-1 items-center gap-6 overflow-x-auto">
-          {(p.images ?? []).map((src, k) => (
+          {(p.images ?? []).map((src) => (
             <img
               key={src}
               src={src}
               alt={p.title}
               loading="lazy"
-              onLoad={(e) => {
-                e.currentTarget.style.opacity = '1'
-                if (k === 0) sampleCorner(e.currentTarget)
-              }}
+              onLoad={(e) => (e.currentTarget.style.opacity = '1')}
               onError={(e) => (e.currentTarget.style.display = 'none')}
               className="h-full w-auto shrink-0 object-contain opacity-0 transition-opacity duration-500"
             />
@@ -198,10 +190,11 @@ function Panel({
 
 function MobileCard({ s }: { s: Shade }) {
   const { p, bg, text, muted } = s
+  const t = useT()
   return (
     <div style={{ background: bg, color: text }} className="rounded-2xl p-6">
       <span className="font-mono text-[11px] uppercase tracking-[0.2em]" style={{ color: muted }}>
-        {p.subtitle}
+        {t(`proj.${p.id}.subtitle`)}
       </span>
       <h3 className="mt-3 text-2xl font-semibold tracking-[-0.02em]">{p.title}</h3>
       <div className="mt-3 h-[3px] w-12 rounded-full" style={{ background: TEAL }} />
@@ -219,7 +212,7 @@ function MobileCard({ s }: { s: Shade }) {
         ))}
       </div>
       <p className="mt-4 text-sm leading-relaxed" style={{ color: muted }}>
-        {p.description}
+        {t(`proj.${p.id}.description`)}
       </p>
       <p className="mt-4 font-mono text-[11px]" style={{ color: muted }}>
         {p.tags.join('  ·  ')}

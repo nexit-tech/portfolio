@@ -1,15 +1,20 @@
 // ============================================================================
 //  Projetos em destaque — edite/ordene à vontade.
-//  images: mockups/prints. Salve o PNG em public/projetos/ com o nome indicado
-//          (ex.: public/projetos/nextrip.png) que ele aparece sozinho.
-//          Pode ter vários por projeto: ['/projetos/nextrip.png', '/projetos/nextrip-2.png']
+//  Os TEXTOS (subtitle/description) ficam no dicionário i18n em src/i18n/dict.ts,
+//  buscados por `id`: proj.<id>.subtitle e proj.<id>.description (PT · EN · ES).
+//  Aqui ficam só os dados que não mudam por idioma: links, tags, imagens e cor.
+//
+//  images: mockups no Cloudflare R2 (asset('nome.png')). O card se pinta com a
+//          cor `bg` (hex do fundo do mockup) — leia com o script de amostragem
+//          e cole aqui. Sem `bg`, o card usa o tom do degradê preto→branco.
 // ============================================================================
+import { asset } from '../cdn'
 
 export type Project = {
-  title: string
-  subtitle: string
-  description: string
+  id: string // casa com as chaves do dicionário (proj.<id>.subtitle / .description)
+  title: string // nome do produto — não é traduzido
   tags: string[]
+  bg?: string // cor de fundo do card = fundo do mockup (hex). Sem isso, usa o degradê.
   repo?: string
   live?: string
   images?: string[]
@@ -17,79 +22,69 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: 'nextrip',
     title: 'NexTrip',
-    subtitle: 'Plataforma de cupons & turismo',
-    description:
-      'Meu projeto mais completo: monorepo full-stack com app do consumidor (mobile-first), landing institucional e painel duplo (admin + lojista). Backend Supabase — auth por papel, PostgreSQL com RLS, RPCs, storage e Edge Functions. Cadastro e aprovação de lojistas, plano VIP no Stripe e validação de cupom em tempo real.',
     tags: ['React', 'Vite', 'TypeScript', 'Tailwind', 'Supabase', 'Stripe'],
+    bg: '#0d0d0d',
     live: 'https://www.nextrip.club',
-    images: ['/projetos/nextrip.png'],
+    images: [asset('nextrip.png')],
   },
   {
+    id: 'lhama',
     title: 'Lhama Club',
-    subtitle: 'SaaS fintech de investimentos',
-    description:
-      'SaaS de gestão de carteira de investimentos multi-classe: aportes, alocação, cotações e notícias de mercado, agente de IA para análise da carteira, alertas de preço (com WhatsApp) e relatórios em PDF. Auth e banco tipado no Supabase.',
     tags: ['Next.js', 'React 19', 'TypeScript', 'Tailwind', 'Supabase', 'Recharts'],
+    bg: '#2c2c2c',
     live: 'https://lhama-club-lp.vercel.app',
-    images: ['/projetos/lhama-club.png'],
+    images: [asset('lhama-club.png')],
   },
   {
+    id: 'porquinhos',
     title: '3 Porquinhos Delivery',
-    subtitle: 'Sistema de delivery completo',
-    description:
-      'Delivery de ponta a ponta pra uma lanchonete: cardápio + checkout do cliente, painel do restaurante com pedidos em tempo real, financeiro com gráficos, bot de WhatsApp e impressão de comanda térmica. Roda como web e como app desktop (Electron).',
     tags: ['Next.js', 'TypeScript', 'Supabase', 'Electron', 'WhatsApp'],
+    bg: '#5a5a5a',
     live: 'https://delivery.tresporquinhos.com/pedido',
     repo: 'https://github.com/nexit-tech/3-PORQUINHOS-DELIVERY',
-    images: ['/projetos/3-porquinhos.png'],
+    images: [asset('3-porquinhos.png')],
   },
   {
+    id: 'pousada',
     title: 'Pousada Vila Praiana',
-    subtitle: 'Site + reservas · Arraial do Cabo',
-    description:
-      'Site e reservas de uma pousada real: landing trilíngue (PT/EN/ES), widget de reserva integrado ao motor (Cloudbeds) e um painel admin com dashboard de analytics em tempo real — gráficos feitos à mão sobre Supabase Realtime (visitantes, funil, dispositivos).',
     tags: ['Next.js', 'TypeScript', 'Supabase', 'Realtime', 'Tailwind'],
+    bg: '#6c6c6c',
     live: 'https://pousada-vila-praiana.vercel.app',
     repo: 'https://github.com/nexit-tech/POUSADA-VILA-PRAIANA',
-    images: ['/projetos/pousada-vila-praiana.png'],
+    images: [asset('pousada-vila-praiana.png')],
   },
   {
+    id: 'zappoupe',
     title: 'ZapPoupe',
-    subtitle: 'Assistente financeiro pessoal',
-    description:
-      'Assistente financeiro pessoal e familiar: autenticação real, dashboard com KPIs e gráficos, metas, relatórios e finanças compartilhadas em família — com landing de marketing. Construído com Next.js e Server Actions sobre Supabase.',
     tags: ['Next.js', 'React 19', 'TypeScript', 'Supabase', 'Server Actions'],
+    bg: '#858484',
     live: 'https://www.zappoupe.com.br',
     repo: 'https://github.com/zappoupe/v0-zap-poupe-financial-assistant',
-    images: ['/projetos/zappoupe.png'],
+    images: [asset('zappoupe.png')],
   },
   {
+    id: 'iainsta',
     title: 'IA de Instagram',
-    subtitle: 'Responde comentários · @santagroup.gg',
-    description:
-      'IA que responde automaticamente os comentários do Instagram da Santagroup: lê cada comentário, entende o contexto e responde no tom da marca, direto no perfil @santagroup.gg. Comente por lá pra ver a resposta ao vivo.',
     tags: ['IA', 'OpenAI', 'Instagram API', 'Automação'],
     live: 'https://instagram.com/santagroup.gg',
-    images: ['/projetos/santagroup-ia.png'],
+    images: [asset('santagroup-ia.png')],
   },
   {
+    id: 'nexit',
     title: 'Nexit Tech',
-    subtitle: 'Landing do meu estúdio de software',
-    description:
-      'Landing e captação de leads do meu estúdio: onboarding/briefing em múltiplas etapas persistido no Supabase, chatbot de IA (NEX AI) integrado a webhook e animações GSAP. No ar em nexit.tech.',
     tags: ['Next.js', 'TypeScript', 'Supabase', 'GSAP', 'IA'],
+    bg: '#d7d6d6',
     live: 'https://www.nexit.tech',
     repo: 'https://github.com/nexit-tech/LandingPage-NEXIT',
-    images: ['/projetos/nexit.png'],
+    images: [asset('nexit.png')],
   },
   {
+    id: 'desktop',
     title: 'Desktop Tasks',
-    subtitle: 'App desktop de tarefas (Tauri/Rust)',
-    description:
-      'App desktop em formato de widget flutuante: árvore de sub-tarefas aninhadas, offline-first com sincronização em nuvem. Backend nativo em Rust (Tauri) com front em Next.js/React.',
     tags: ['Tauri', 'Rust', 'Next.js', 'TypeScript', 'Supabase'],
     repo: 'https://github.com/nexit-tech/desktop-tasks',
-    images: ['/projetos/desktop-tasks.png'],
+    images: [asset('desktop-tasks.png')],
   },
 ]

@@ -29,11 +29,15 @@ Sem mexer em componente — só nos dados:
 
 > **Opcional:** preencher `linkedin` em `src/data/site.ts` para ativar o botão do LinkedIn (enquanto vazio, ele não aparece). Email, GitHub e WhatsApp já estão preenchidos.
 
-## Deploy (Vercel)
+## Deploy (Railway)
 
-1. Suba esta pasta como um repositório no GitHub.
-2. Em [vercel.com](https://vercel.com) → *New Project* → importe o repo.
-3. Framework: **Vite** (detectado automaticamente). Build: `npm run build`, output: `dist`.
+Já vem configurado (`railway.json` + script `start`). No [railway.app](https://railway.app):
+
+1. *New Project* → *Deploy from GitHub repo* → escolha `nexit-tech/portfolio`.
+2. Railway detecta o `railway.json`: build `npm run build`, start `serve -s dist` (escuta na `$PORT` dele).
+3. Em *Settings → Networking*, gere um domínio público. Pronto — cada `git push` re-deploya sozinho.
+
+> Imagens ficam no Cloudflare R2 (ver `src/cdn.ts`), então o deploy é leve.
 
 Estrutura:
 

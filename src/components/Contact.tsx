@@ -2,11 +2,13 @@ import type { ReactNode } from 'react'
 import { site } from '../data/site'
 import { Reveal } from './ui'
 import { GitHubIcon, LinkedInIcon, MailIcon, WhatsAppIcon } from './Icons'
+import { useT } from '../i18n'
 
 type Link = { label: string; href: string; icon: ReactNode; external?: boolean }
 
 export default function Contact() {
   const { contacts } = site
+  const t = useT()
 
   const links: Link[] = [
     { label: 'Email', href: `mailto:${contacts.email}`, icon: <MailIcon className="h-7 w-7" /> },
@@ -24,13 +26,11 @@ export default function Contact() {
     >
       <div className="mx-auto max-w-3xl text-center">
         <Reveal>
-          <span className="block font-mono text-xs text-white/45">05 — contato</span>
+          <span className="block font-mono text-xs text-white/45">{t('contact.eyebrow')}</span>
           <h2 className="mx-auto mt-5 max-w-2xl text-4xl font-semibold tracking-[-0.03em] text-white sm:text-6xl">
-            Vamos construir algo juntos?
+            {t('contact.heading')}
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-white/55">
-            Aberto a freelas, projetos e vagas full-stack. Me chame pelo canal que preferir — respondo rápido.
-          </p>
+          <p className="mx-auto mt-5 max-w-xl text-lg text-white/55">{t('contact.subtitle')}</p>
         </Reveal>
 
         <Reveal delay={120}>

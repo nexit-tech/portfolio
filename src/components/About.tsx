@@ -1,19 +1,21 @@
 import { site } from '../data/site'
 import { Reveal, Eyebrow } from './ui'
 import { ArrowUpRightIcon } from './Icons'
-import aboutImg from '../../assets/about.png'
+import { useT } from '../i18n'
+import { asset } from '../cdn'
 
 function AboutText() {
+  const t = useT()
   return (
     <div>
-      <Eyebrow>01 — sobre mim</Eyebrow>
+      <Eyebrow>{t('about.eyebrow')}</Eyebrow>
       <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
-        Quem está por trás do código.
+        {t('about.heading')}
       </h2>
 
       <div className="mt-5 space-y-4 leading-relaxed text-white/65">
-        {site.bio.map((p, i) => (
-          <p key={i}>{p}</p>
+        {site.bioKeys.map((k) => (
+          <p key={k}>{t(k)}</p>
         ))}
       </div>
 
@@ -21,24 +23,23 @@ function AboutText() {
       <div className="mt-8 flex flex-wrap gap-x-10 gap-y-5">
         {site.stats.map((s) =>
           s.href ? (
-            <a key={s.v} href={s.href} target="_blank" rel="noreferrer" className="group">
+            <a key={s.tKey} href={s.href} target="_blank" rel="noreferrer" className="group">
               <div className="text-2xl font-semibold tracking-[-0.02em] text-white transition-colors group-hover:text-white/70">
                 {s.k}
               </div>
               <div className="mt-0.5 flex items-center gap-1 text-xs uppercase tracking-wider text-white/40 transition-colors group-hover:text-white/70">
-                {s.v}
+                {t(s.tKey)}
                 <ArrowUpRightIcon className="h-3 w-3" />
               </div>
             </a>
           ) : (
-            <div key={s.v}>
+            <div key={s.tKey}>
               <div className="text-2xl font-semibold tracking-[-0.02em] text-white">{s.k}</div>
-              <div className="mt-0.5 text-xs uppercase tracking-wider text-white/40">{s.v}</div>
+              <div className="mt-0.5 text-xs uppercase tracking-wider text-white/40">{t(s.tKey)}</div>
             </div>
           ),
         )}
       </div>
-
     </div>
   )
 }
@@ -48,7 +49,7 @@ export default function About() {
     <section id="sobre" className="relative min-h-[100svh] w-full overflow-hidden">
       {/* foto ocupando a tela inteira */}
       <img
-        src={aboutImg}
+        src={asset('about.png')}
         alt="Nathan Rodrigues"
         loading="lazy"
         className="absolute inset-0 h-full w-full object-cover object-[20%_35%]"

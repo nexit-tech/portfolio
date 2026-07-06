@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { site } from '../data/site'
 import { ArrowUpRightIcon, ChevronDownIcon, MailIcon, GitHubIcon, WhatsAppIcon } from './Icons'
 import FluidBackground from './FluidBackground'
+import { useT } from '../i18n'
 
 // Especialidades que o typewriter digita/apaga. Adicione/edite à vontade.
 const ROLES = ['front-end', 'back-end', 'full-stack', 'mobile']
@@ -51,6 +52,7 @@ function Typewriter({ prefix, words }: { prefix: string; words: string[] }) {
 
 export default function Hero() {
   const { contacts } = site
+  const t = useT()
   return (
     <section
       id="home"
@@ -91,16 +93,16 @@ export default function Hero() {
         </p>
 
         <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-6xl">
-          <Typewriter prefix="Developer " words={ROLES} />
+          <Typewriter prefix={`${t('hero.devWord')} `} words={ROLES} />
         </h1>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a href="#projetos" className="btn btn-on-dark h-11 px-5 text-base">
-            Ver projetos
+            {t('hero.ctaProjects')}
             <ArrowUpRightIcon className="h-4 w-4" />
           </a>
           <a href="#contato" className="btn btn-ghost-dark h-11 px-5 text-base">
-            Falar comigo
+            {t('hero.ctaContact')}
           </a>
         </div>
 
@@ -137,7 +139,7 @@ export default function Hero() {
       <div className="relative z-10 flex justify-center pb-8">
         <a
           href="#sobre"
-          aria-label="Rolar para ver mais"
+          aria-label={t('hero.scrollAria')}
           className="bob text-white/50 transition-colors hover:text-white"
         >
           <ChevronDownIcon className="h-6 w-6" />
